@@ -1,0 +1,5 @@
+flask>=3.0
+pandas>=2.0
+matplotlib>=3.7
+# profiler/charts/narrator use only the above + stdlib (urllib for the local Ollama backend).
+# Optional Claude backend needs no extra package (raw HTTPS via urllib).
