@@ -39,14 +39,16 @@ def _detect_datetime(s: pd.Series) -> pd.Series | None:
     if s.dtype == object:
         name = str(s.name).lower()
         looks_datey = any(k in name for k in ("date", "time", "day", "month", "year", "timestamp"))
-        sample = s.dropna().head(50)
+        sample = s.dropna().astype(str).head(50)
         if sample.empty:
             return None
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")   # dateutil "could not infer format" is expected here
-            parsed = pd.to_datetime(sample, errors="coerce")
+            # format="mixed" parses each value on its own terms — robust across pandas versions,
+            # where bare inference could coerce valid ISO dates to NaT and mis-type the column.
+            parsed = pd.to_datetime(sample, errors="coerce", format="mixed")
             if parsed.notna().mean() >= (0.6 if looks_datey else 0.95):
-                return pd.to_datetime(s, errors="coerce")
+                return pd.to_datetime(s, errors="coerce", format="mixed")
     return None
 
 
